@@ -14,6 +14,7 @@ import (
 
 func main() {
 	start := time.Now()
+	var prof profiler
 	app := &cli.App{
 		Name:      "vmalert-tool",
 		Usage:     "VMAlert command-line tool",
@@ -24,7 +25,16 @@ func main() {
 				Name:      "unittest",
 				Usage:     "Run unittest for alerting and recording rules.",
 				UsageText: "More info in https://docs.victoriametrics.com/victoriametrics/vmalert-tool/#unit-testing-for-rules",
-				Flags: []cli.Flag{
+				// On the command, not the app: unittest.go calls flag.Parse(), which stops at "unittest", so it
+				// never sees these flags. Before "unittest", flag.Parse() exits with "flag provided but not defined".
+				// After also runs when Before or Action fails.
+				Before: func(c *cli.Context) error {
+					return prof.start(c)
+				},
+				After: func(_ *cli.Context) error {
+					return prof.stop()
+				},
+				Flags: append(profileFlags, []cli.Flag{
 					&cli.StringSliceFlag{
 						Name: "files",
 						Usage: `File path or http url with test files. Supports an array of values separated by comma or specified via multiple flags.
@@ -66,7 +76,7 @@ Examples:
 						Usage:    `Minimum level of errors to log. Possible values: INFO, WARN, ERROR, FATAL, PANIC (default "ERROR").`,
 						Required: false,
 					},
-				},
+				}...),
 				Action: func(c *cli.Context) error {
 					if failed := unittest.UnitTest(c.StringSlice("files"), c.Bool("disableAlertgroupLabel"), c.StringSlice("external.label"), c.String("external.url"), c.String("httpListenPort"), c.String("loggerLevel"), c.Bool("respectGroupInterval")); failed {
 						return fmt.Errorf("unittest failed")

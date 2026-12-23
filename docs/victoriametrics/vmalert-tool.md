@@ -322,11 +322,25 @@ The additional log messages include tips for alert state transformations, timest
 2024-12-10T12:10:26.344Z	info	VictoriaMetrics/app/vmalert/rule/alerting.go:212	DEBUG rule "TestGroup":"TestRule" (14686524233356632740) at 2000-01-01T00:03:00Z: alert 11669695145351808068 {alertgroup="TestGroup",alertname="TestRule"} PENDING => FIRING: 1m0s since becoming active at 2000-01-01 00:02:00 +0000 UTC
 ```
 
+### Profiling
+
+`vmalert-tool unittest` accepts the profile flags of `go test`: `-cpuprofile`, `-memprofile`, `-blockprofile`, `-mutexprofile` and `-trace`. Each flag names a file, which vmalert-tool writes when the tests end, also when a test fails. Read the files with `go tool pprof` and `go tool trace`. {{% available_from "#" %}}
+
 ### Configuration
 
 Run `vmalert-tool unittest --help` to get all configuration options:
 
 ```sh
+  -cpuprofile
+    write a CPU profile to this file
+  -memprofile
+    write a heap profile (in use and allocated) to this file at the end
+  -blockprofile
+    write a profile of the time that goroutines wait on channels and locks
+  -mutexprofile
+    write a profile of mutex contention
+  -trace
+    write an execution trace (go tool trace)
   -files
     File path or http url with test files. Supports an array of values separated by comma or specified via multiple flags. Supports hierarchical patterns and regexpes.
       Examples:

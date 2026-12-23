@@ -26,6 +26,8 @@ See also [LTS releases](https://docs.victoriametrics.com/victoriametrics/lts-rel
 
 ## tip
 
+* FEATURE: [vmalert-tool](https://docs.victoriametrics.com/victoriametrics/vmalert-tool/): add `-cpuprofile`, `-memprofile`, `-blockprofile`, `-mutexprofile` and `-trace` flags to the `unittest` command. They write Go profiles of a test run, the same as the flags of `go test`. See [profiling](https://docs.victoriametrics.com/victoriametrics/vmalert-tool/#profiling) and [#ISSUE](https://github.com/VictoriaMetrics/VictoriaMetrics/issues/ISSUE).
+
 ## [v1.159.0](https://github.com/VictoriaMetrics/VictoriaMetrics/releases/tag/v1.159.0)
 
 Released at 2026-12-21
