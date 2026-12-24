@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"slices"
 	"testing"
 )
 
@@ -65,4 +66,45 @@ func TestRawRowsShardReleasesIdleBuffer(t *testing.T) {
 	if rrs.rows == nil {
 		t.Fatalf("final flushes must not release the buffer")
 	}
+}
+
+func TestRawRowsShardsFinalFlush(t *testing.T) {
+	f := func(rowsToAdd []int, lensExpected []int) {
+		t.Helper()
+
+		var rrss rawRowsShards
+		rrss.init()
+		var lens, caps []int
+		collect := func(rowss [][]rawRow) {
+			for _, rows := range rowss {
+				lens = append(lens, len(rows))
+				caps = append(caps, cap(rows))
+			}
+		}
+		total := 0
+		for _, n := range rowsToAdd {
+			rrss.addRows(collect, make([]rawRow, n))
+			total += n
+		}
+		rrss.flush(collect, true)
+		if !slices.Equal(lens, lensExpected) {
+			t.Fatalf("unexpected lengths of the flushed rows; got %v; want %v", lens, lensExpected)
+		}
+		// A final flush of a few rows must not allocate a full buffer of maxRawRowsPerShard rows.
+		if total < maxRawRowsPerShard && caps[0] != total {
+			t.Fatalf("unexpected capacity for %d rows; got %d; want %d", total, caps[0], total)
+		}
+	}
+
+	// rows in one shard
+	f([]int{3}, []int{3})
+
+	// rows in several shards go to one buffer
+	f([]int{3, 5, 1}, []int{9})
+
+	// rows above maxRawRowsPerShard go to the next buffer
+	f([]int{maxRawRowsPerShard / 2, maxRawRowsPerShard/2 + 3}, []int{maxRawRowsPerShard, 3})
+
+	// the full shard buffer from addRows comes first, and the remaining rows go to a new buffer
+	f([]int{maxRawRowsPerShard + 3}, []int{maxRawRowsPerShard, 3})
 }

@@ -254,6 +254,19 @@ func (rrss *rawRowsShards) flush(flush func(rrs [][]rawRow), isFinal bool) {
 		rrss.rowssToFlushLock.Unlock()
 	}
 
+	if isFinal {
+		// Allocate a buffer for the pending rows only. Else appendRawRowss allocates maxRawRowsPerShard rows (8MiB)
+		// even for a few rows. A final flush comes from DebugFlush, a snapshot or the close of the partition.
+		// vmalert-tool calls DebugFlush after each rule group evaluation, so it often flushes a few rows.
+		// The periodic flush does not change.
+		n := 0
+		for i := range rrss.shards {
+			n += rrss.shards[i].Len()
+		}
+		if n > 0 {
+			dst = append(dst, make([]rawRow, 0, min(n, maxRawRowsPerShard)))
+		}
+	}
 	for i := range rrss.shards {
 		dst = rrss.shards[i].appendRawRowsToFlush(dst, currentTimeMs, isFinal)
 	}

@@ -26,6 +26,8 @@ See also [LTS releases](https://docs.victoriametrics.com/victoriametrics/lts-rel
 
 ## tip
 
+* FEATURE: [vmalert-tool](https://docs.victoriametrics.com/victoriametrics/vmalert-tool/): reduce memory allocations and run time of `unittest`. Before, each storage flush after a rule group evaluation allocated an 8MiB buffer, even for a few rows. See [#ISSUE](https://github.com/VictoriaMetrics/VictoriaMetrics/issues/ISSUE).
+
 ## [v1.159.0](https://github.com/VictoriaMetrics/VictoriaMetrics/releases/tag/v1.159.0)
 
 Released at 2026-12-21
